@@ -21,11 +21,14 @@ A single-file tide dashboard for the Siuslaw River, Oregon — **Florence** (NOA
 ![Cushman OR 126 view](docs/cushman.png)
 
 - **Verdict pill** — *Tide below the mark* / *Borderline* / *Water on the road likely*.
-- **Tide vs. the mark** — the day's predicted peak and the exact window the tide sits at or above the mark, e.g. `12:48 PM – 3:06 PM (peak 8.69 ft)`.
+- **Tide vs. the mark** — the day's predicted peak, the exact window the tide sits at or above the mark, and the mark in play with the reason for it (`Mark 8.25 ft — river 3.01× normal, −0.25 for the advisory`).
 - **River behind it** — live USGS discharge and gage height at Mapleton (upstream), compared with that calendar day's **50th-percentile flow** over the gauge's record, so "408 cfs" becomes "near the Oct 27 median of 385 cfs".
-- **NWS alerts** — active flood / coastal / high-water alerts for the point, straight from `api.weather.gov`.
+- **NWS alerts** — active flood / coastal / high-water alerts for the point, straight from `api.weather.gov`. An advisory or warning trims the mark slightly (0.25 / 0.5 ft) and the headline says so.
+- **Next 7 days — high tides vs the river forecast** — every upcoming high tide against the NWS/NWRFC forecast river flow at that moment, with that day's mark and call. This is the forward-looking half: it is what flags a king tide three days out.
+- **How the mark is set** — a collapsible table of the events the mark is fitted to (with tide, river ratio and reported outcome), so anyone can see why it sits where it does.
 - **ODOT camera** — the TripCheck still from **OR 126 at Cushman, MP 3.05, looking east** at the trestle underpass. It's the one pane that shows water on the road directly; the frame carries its own "Updated" stamp, and the page re-fetches it every minute while the tab is visible.
-- A dashed **flooding-mark line** on the chart, and a **Flooding mark** selector (7.5 / 8.0 / 8.5 / 9.0 ft) that persists in `localStorage`, so locals can tune it to what they actually see.
+- **Water is over the road now** — a one-tap log that stores the current tide peak, flow and ratio in this browser (`localStorage`), and reports the lowest flooding tide you've recorded. Nothing leaves the device. With no gauge at Cushman, roadside reports are how the mark gets re-fitted.
+- A dashed **flooding-mark line** on the chart, and a **Flooding mark** selector — `Auto (river-adjusted)` by default, or a manual 7.5 / 8.0 / 8.5 / 9.0 ft override that persists in `localStorage`.
 
 Both views share one date picker and one render pipeline, and a render-token guard drops any late response from a previous station or date, so the two views can never disagree about the same state.
 
@@ -64,25 +67,33 @@ Not reliably — and the app says so. Tide is the biggest factor (the road flood
 Decision rule (also spelled out in the panel footer):
 
 ```
-elevated river = discharge >= 1.5 x that day's median discharge
-overflow       = peak >= mark  AND (elevated river OR any flood/coastal alert)
-watch          = peak >= mark  (river normal, no alert)
-               | peak >= mark - 0.5  AND (elevated river OR a warning-level alert)
-clear          = otherwise
+river ratio = discharge / that calendar day's p50 median
+mark        = 8.9 - 0.4 * clamp( log10(ratio) / log10(3), 0, 1 )   # 8.9 ft at normal-or-lower, 8.5 ft at >= 3x
+effMark     = mark - 0.5 (warning-level alert) | mark - 0.25 (advisory) | mark (none)
+overflow    = peak >= effMark
+watch       = peak >= effMark - 0.4
+clear       = otherwise
 ```
 
-**Where the 8.0 ft mark comes from.** It is an empirical anchor from reported closures, not an official flood stage:
+**Why the mark slides, and where the numbers come from.** It is fitted to reported flooding at this spot — not to an official flood stage, and not to a hydraulic model:
 
-- Coast Radio (KCFM), 5 Jan 2022: *"An 8 foot high tide hit at 1:22 yesterday causing the road under the train tressel to flood"* — and 7.6 ft was flagged as likely to flood again.
-- KVAL / ODOT, 4 Jan 2022: OR 126W closed at Cushman, 3 mi east of Florence; ODOT described it as *"the highest seen in a few years, a combination of 3.5 inches of water and a king tide."*
-- KPIC: king tides pushing water onto OR 126 at Cushman, with midday highs *"approach[ing] 8 feet"*, under an NWS Coastal Flooding Advisory.
+| Event | Tide peak | River at Mapleton | vs that day's p50 | Reported |
+| --- | --- | --- | --- | --- |
+| Dec 24–25 2015 | 8.75–8.78 ft | 7,900–9,100 cfs | 2.5–2.7× | OR 126 closed three days running |
+| Jan 12–13 2021 | 8.77–8.87 ft | 13,900–25,000 cfs | 3.7–6.6× | closed |
+| Jan 3–4 2022 | 8.84–9.18 ft | 9,850–16,100 cfs | 3.3–5.6× | closed |
+| Nov 23 & 27 2026 | 8.62 & 8.65 ft | 484 & 1,670 cfs | 0.28× & 1.08× | **no flooding** |
+| **Nov 24–26 2026** | **8.99–9.15 ft** | **450–720 cfs** | **0.31–0.48×** | **water over the road, ~4 areas** |
 
-So ~8 ft is where water has reached the road, and wet weather moves the practical limit down. The 1.5×-median river threshold and the 0.5 ft watch band are chosen heuristics — adjustable in the UI, and stated as estimates rather than dressed up as a calibrated model.
+Every closure before 2026 came with the river at **2.5–6.6× normal**. The November 2026 flooding came with the river at **a third of normal** — the road took water on tide alone. That shift post-dates the levee / tide-gate restoration next door (levee breached 29 May 2026, ~180 acres reconnected, legacy tide gate replaced with a muted tidal regulator, new setback berm to protect OR 126) — and no gauge measures its effect on local drainage.
+
+So the mark sits at **8.9 ft** when the river is normal-or-lower and slides to **8.5 ft** at 3× normal or more. It stops at 8.5 because 8.75 ft (Dec 2015) is the lowest tide that has actually flooded the road in the record — the app never claims flooding below what has been seen. Treat it as a six-event fit and provisional: the wetland is less than a year old and the hydraulics may keep moving, which is why the manual override and the roadside report log exist. (An earlier version of this rule used a fixed 8.0 ft mark plus an "elevated river" test, which under-called both the Nov 2026 flooding and Christmas Eve 2026.)
 
 **Hard limitations**
 
-- Station 9434068 has been **predictions-only since its sensor was removed in 2018** — there is no observed water level to compare against, so the app cannot confirm water is on the road.
-- Tide gates, culverts and local drainage aren't modelled; the Mapleton gauge is upstream and only a proxy for how hard the river is pushing back.
+- Station 9434068 has been **predictions-only since its sensor was removed in 2018** — there is no observed water level to compare against, so the app cannot confirm water is on the road; the ODOT camera and the report log are the only ground truth.
+- The USGS gauge is **~15 river miles upstream at Mapleton**, so rain falling below it is not in the flow number.
+- Tide gates, culverts, the 2026 restoration and local drainage aren't modelled; the river ratio is a proxy for how hard the Siuslaw is pushing back.
 - **ODOT decides closures.** The panel links [TripCheck](https://tripcheck.com/) for the actual road status.
 
 ### The camera
@@ -99,11 +110,11 @@ The page keeps itself current, entirely in the visitor's browser — no server, 
 
 | What | When | Requests per refresh |
 | --- | --- | --- |
-| Tide / river / alerts | every **10 min** while the tab is visible, plus immediately on tab focus if the last render is >60 s old | **2** NOAA + **1** USGS `nwis/iv` + **1** NWS = 4 |
+| Tide / river / alerts / verdict | every **10 min** while the tab is visible, plus immediately on tab focus if the last render is >60 s old | **2** NOAA + **1** USGS `nwis/iv` + **1** NWS = 4 |
 | Camera still | every **60 s** while visible, plus on tab focus | 1 image (~29 KB) |
 | Nothing at all | while the tab is hidden | 0 — a phone in a pocket doesn't poll |
 
-Two things are memoised for the session because they cannot change between polls: NOAA predictions for **tomorrow** (fetched only when today's high or low has already passed) and the USGS **p50 median**, which is a period-of-record statistic. Failures are never cached, so a transient outage retries on the next tick. The header carries a `· updated 3:14 PM` stamp so a stale tab is visibly stale rather than silently wrong.
+Several things are memoised because they cannot change between polls: NOAA predictions for **tomorrow** (fetched only when today's high or low has already passed), the USGS **p50 median table** (one request covers the whole year), the **7-day tide extremes** (3 h), and the **NWPS river forecast** (6 KB, issued ~twice a day, memoised 1 h). Failures are never cached, and each feed gets one retry — a single 502 from NOAA or NWPS must not blank a section. The header carries a `· updated 3:14 PM` stamp so a stale tab is visibly stale rather than silently wrong.
 
 ## Data notes
 
@@ -116,7 +127,16 @@ Two things are memoised for the session because they cannot change between polls
 | Time zone | `lst_ldt` — station local time, DST-aware | same |
 | Interval | `hilo` for extremes, default six-minute for the curve | same |
 
-All three data sources are keyless and CORS-open (`Access-Control-Allow-Origin: *`), so everything runs in the browser with no proxy and no build step.
+The Cushman panel adds four more keyless, CORS-open feeds:
+
+| | |
+| --- | --- |
+| Current river | USGS `nwis/iv` — discharge `00060`, gage height `00065`, station 14307620 |
+| Seasonal normal | USGS `nwis/stat` daily p50 for the same station (RDB text, all 365 days) |
+| River forecast | NWS/NWPS `api.water.noaa.gov/nwps/v1/gauges/MPLO3/stageflow/forecast` — 7 days, 6-hourly, `primary` ft / `secondary` kcfs (×1000 = cfs). `MPLO3` is the same USGS site; its observed series is identical to USGS, so only the forecast is used. The combined `stageflow` endpoint is ~470 KB — the `/forecast` child is 6 KB. NWPS `floodCategories` (action 15 / minor 18 / moderate 22 / major 28 ft at Mapleton) are **riverine** and deliberately not shown: they sit ~2× above the tide that floods the road. |
+| Road alerts | NWS `api.weather.gov/alerts/active?point=43.985,-124.045` |
+
+All of them are keyless and CORS-open (`Access-Control-Allow-Origin: *`), so everything runs in the browser with no proxy and no build step.
 
 There is an offline fallback — a small mixed-harmonic approximation tuned to the Siuslaw range — that only appears when the NOAA request fails. It is labelled *Offline Estimate* in the UI and is not NOAA data. The road verdict never runs on the fallback curve silently: the river and alert cards keep their own live / unavailable states.
 
@@ -143,7 +163,7 @@ Runtime dependencies are three public CDNs: Tailwind (Play CDN), Chart.js 4, and
 
 ## Version
 
-Current: **v1.2.0**. Full history in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/nwfella/florence-tide-tables/releases).
+Current: **v1.3.0**. Full history in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/nwfella/florence-tide-tables/releases).
 
 ## License
 

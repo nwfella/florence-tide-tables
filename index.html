@@ -96,8 +96,9 @@
                         <label class="text-[11px] text-slate-400 flex items-center gap-1.5">
                             Flooding mark
                             <select id="markSelect" class="bg-slate-900 border border-slate-700 rounded-md text-slate-200 text-xs px-2 py-1 outline-none cursor-pointer">
+                                <option value="auto" selected>Auto (river-adjusted)</option>
                                 <option value="7.5">7.5 ft</option>
-                                <option value="8" selected>8.0 ft</option>
+                                <option value="8">8.0 ft</option>
                                 <option value="8.5">8.5 ft</option>
                                 <option value="9">9.0 ft</option>
                             </select>
@@ -116,6 +117,7 @@
                     </div>
                     <div id="hwyPeak" class="text-lg font-bold text-white">--</div>
                     <div id="hwyWindow" class="text-xs text-slate-400 mt-1 leading-relaxed">--</div>
+                    <div id="hwyMark" class="text-[11px] text-slate-500 mt-1.5">--</div>
                 </div>
                 <!-- River -->
                 <div class="bg-slate-800/40 p-4">
@@ -134,6 +136,70 @@
                     </div>
                     <div id="hwyAlerts" class="text-lg font-bold text-white">--</div>
                     <div id="hwyAlertsSub" class="text-xs text-slate-400 mt-1 leading-relaxed">--</div>
+                </div>
+            </div>
+
+            <!-- 7-day outlook: each day's high tide against the NWS river forecast -->
+            <div class="bg-slate-800/40 border-t border-slate-700/40 p-4 md:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-slate-300 font-semibold text-[11px] uppercase tracking-wider">
+                        <i data-lucide="calendar-days" class="w-4 h-4 text-cyan-400"></i> Next 7 days — high tides vs the river forecast
+                    </div>
+                    <span id="outlookNote" class="text-[11px] text-slate-500"></span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left">
+                        <thead class="text-[10px] text-slate-500 uppercase tracking-wider">
+                            <tr>
+                                <th class="py-1.5 pr-3 font-semibold">Day</th>
+                                <th class="py-1.5 pr-3 font-semibold">High tide</th>
+                                <th class="py-1.5 pr-3 font-semibold">River forecast</th>
+                                <th class="py-1.5 pr-3 font-semibold">Mark</th>
+                                <th class="py-1.5 font-semibold">Call</th>
+                            </tr>
+                        </thead>
+                        <tbody id="outlookBody" class="divide-y divide-slate-700/40 text-xs text-slate-300">
+                            <tr><td colspan="5" class="py-3 text-slate-500">Loading river forecast…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Calibration + roadside reports -->
+            <div class="bg-slate-800/40 border-t border-slate-700/40 p-4 md:p-5 space-y-3">
+                <details id="calibBox" class="text-xs text-slate-400">
+                    <summary class="cursor-pointer text-slate-300 font-semibold text-[11px] uppercase tracking-wider">How the mark is set</summary>
+                    <div class="mt-3 space-y-2 leading-relaxed">
+                        <p>The mark slides with the river: <span class="text-slate-200">8.9 ft</span> when the river is at or below its normal flow, easing to <span class="text-slate-200">8.5 ft</span> at 3× normal or more. It stays at 8.5 because 8.75 ft (Dec 2015) is the lowest tide that has actually flooded the road. It is fitted to reported flooding at this spot, not to a hydraulic model:</p>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-[11px] text-slate-400">
+                                <thead class="text-[10px] uppercase tracking-wider text-slate-500">
+                                    <tr>
+                                        <th class="py-1 pr-3 text-left font-semibold">When</th>
+                                        <th class="py-1 pr-3 text-left font-semibold">Tide peak</th>
+                                        <th class="py-1 pr-3 text-left font-semibold">River</th>
+                                        <th class="py-1 text-left font-semibold">Reported</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-700/40">
+                                    <tr><td class="py-1.5 pr-3 whitespace-nowrap">Dec 2015</td><td class="py-1.5 pr-3 whitespace-nowrap">8.75–8.78 ft</td><td class="py-1.5 pr-3 whitespace-nowrap">7,900–9,100 cfs · 2.5–2.7×</td><td class="py-1.5 whitespace-nowrap text-slate-300">closed 3 days</td></tr>
+                                    <tr><td class="py-1.5 pr-3 whitespace-nowrap">Jan 2021</td><td class="py-1.5 pr-3 whitespace-nowrap">8.77–8.87 ft</td><td class="py-1.5 pr-3 whitespace-nowrap">13,900–25,000 cfs · 3.7–6.6×</td><td class="py-1.5 whitespace-nowrap text-slate-300">closed</td></tr>
+                                    <tr><td class="py-1.5 pr-3 whitespace-nowrap">Jan 2022</td><td class="py-1.5 pr-3 whitespace-nowrap">8.84–9.18 ft</td><td class="py-1.5 pr-3 whitespace-nowrap">9,850–16,100 cfs · 3.3–5.6×</td><td class="py-1.5 whitespace-nowrap text-slate-300">closed</td></tr>
+                                    <tr><td class="py-1.5 pr-3 whitespace-nowrap">Nov 23 &amp; 27 2026</td><td class="py-1.5 pr-3 whitespace-nowrap">8.62 &amp; 8.65 ft</td><td class="py-1.5 pr-3 whitespace-nowrap">484 &amp; 1,670 cfs · 0.28× &amp; 1.08×</td><td class="py-1.5 whitespace-nowrap text-emerald-300/90">no flooding</td></tr>
+                                    <tr><td class="py-1.5 pr-3 whitespace-nowrap">Nov 24–26 2026</td><td class="py-1.5 pr-3 whitespace-nowrap">8.99–9.15 ft</td><td class="py-1.5 pr-3 whitespace-nowrap">450–720 cfs · 0.31–0.48×</td><td class="py-1.5 whitespace-nowrap text-rose-300/90">water over road</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p>The November 2026 rows are the ones that changed the rule: water crossed the road on a <em>low</em> river. Every closure before that came with the river at 2.5–6.6× normal. There is no gauge on the road itself — the nearest USGS gauge is ~15 river miles upstream at Mapleton, so rain falling below it isn't captured, and no agency measures how much the 2026 levee restoration next door changed local drainage.</p>
+                    </div>
+                </details>
+
+                <div class="text-xs text-slate-400">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button id="reportBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-medium px-3 py-1.5 rounded-lg transition">Water is over the road now</button>
+                        <span id="reportStatus" class="text-slate-500">Logs today's tide + river in this browser only — nothing is sent anywhere.</span>
+                    </div>
+                    <div id="reportList" class="mt-2 space-y-1 text-[11px] text-slate-400"></div>
                 </div>
             </div>
 
@@ -157,8 +223,8 @@
 
             <div class="px-5 py-3 bg-slate-900/60 border-t border-slate-700/60 text-[11px] leading-relaxed text-slate-500">
                 <span class="text-slate-400">Estimate, not an official road report.</span>
-                Tide is NOAA's harmonic prediction for Cushman (9434068); river flow is live USGS at Mapleton; alerts are live NWS.
-                Water has covered OR 126 here on king tides near 8 ft — ODOT decides closures, so check
+                Tide is NOAA's harmonic prediction for Cushman (9434068); river flow is live USGS at Mapleton, the 7-day forecast is NWS/NWRFC; alerts are live NWS.
+                Water has crossed OR 126 here from about 8.5 ft when the river is up — and from about 9 ft on a low river, which is what November 2026 looked like. ODOT decides closures, so check
                 <a href="https://tripcheck.com/" target="_blank" rel="noopener" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600">TripCheck</a>
                 before you drive.
             </div>
@@ -310,7 +376,7 @@
         <p>Florence &amp; Cushman, Oregon (Siuslaw River) • Predictions from the <a href="https://api.tidesandcurrents.noaa.gov/api/prod/" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">NOAA CO-OPS Data API</a> • River flow <a href="https://waterdata.usgs.gov/monitoring-location/14307620/" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">USGS 14307620</a></p>
         <p>Heights referenced to MLLW, feet • Tides are predictions, not observations — never use for navigation.</p>
         <p>Road-water status at Cushman is a tide-and-flow estimate, <span class="text-slate-400">not an ODOT closure report</span>.</p>
-        <p class="pt-1"><a href="https://github.com/nwfella/florence-tide-tables" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">Source &amp; build notes on GitHub</a> · <a href="https://github.com/nwfella/florence-tide-tables/releases" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">v1.2.0</a> · <a href="https://github.com/nwfella" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">Portfolio</a></p>
+        <p class="pt-1"><a href="https://github.com/nwfella/florence-tide-tables" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">Source &amp; build notes on GitHub</a> · <a href="https://github.com/nwfella/florence-tide-tables/releases" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">v1.3.0</a> · <a href="https://github.com/nwfella" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">Portfolio</a></p>
     </footer>
 
     <!-- Application Script -->
@@ -335,14 +401,25 @@
             }
         };
 
-        // OR 126 / Cushman road-water heuristic inputs. Why these numbers: reported
-        // closures at Cushman came on king tides near 8 ft with rain / a high river.
+        // OR 126 / Cushman flood mark. It is fitted to REPORTS of water on the road,
+        // not to a hydraulic model:
+        //   Jan 3-4 2022  — closed at 8.84-9.18 ft with the river at 3.3-5.6x that day's median
+        //   Dec 2015 / Jan 2021 — closed at 8.75-8.87 ft with the river 2.5-6.6x median
+        //   Nov 24-26 2026 — water over the road at 8.99-9.15 ft with the river at 0.31-0.48x
+        //                    median (Nov 23 & 27 at 8.62 / 8.65 ft did not flood)
+        // So the mark slides from 8.9 ft when the river is normal-or-lower down to 8.5 ft
+        // at 3x normal or more. The wet end stays at 8.5 because 8.75 ft (Dec 2015) is the
+        // lowest tide that has actually flooded the road — never claim flooding below what
+        // has been seen. The 2026 events are why the river no longer has to be up for the
+        // road to flood; they post-date the levee restoration next door.
         const ROAD = {
-            usgsSite: '14307620',          // Siuslaw River near Mapleton — upstream of Cushman
+            usgsSite: '14307620',          // Siuslaw River near Mapleton — ~15 river miles upstream
             alertsPoint: '43.985,-124.045',
-            defaultMark: 8.0,              // ft MLLW at station 9434068
-            watchBand: 0.5,                // ft below the mark that still deserves a look
-            riverElevatedRatio: 1.5        // discharge >= 1.5x the date's median = elevated
+            nwpsLid: 'MPLO3',              // NWS/NWPS gauge for the same USGS site
+            markLowRiver: 8.9,             // ft MLLW at 9434068, river <= normal
+            markHighRiver: 8.5,            // ...at river >= ratioAtFull x normal
+            ratioAtFull: 3.0,
+            watchBand: 0.4                 // ft below the mark that still deserves a look
         };
 
         let tideChartInstance = null;
@@ -373,7 +450,7 @@
         const urlStation = stationFromUrl();
         const defaultStation = urlStation || readRememberedStation() || 'florence';
 
-        const state = { station: defaultStation, date: null, mark: ROAD.defaultMark };
+        const state = { station: defaultStation, date: null, markMode: 'auto', mark: ROAD.markLowRiver };
 
         // ODOT TripCheck stills. Not an official API: images are served straight
         // from tripcheck.com/RoadCams/cams/<filename> and carry their own "Updated"
@@ -400,6 +477,21 @@
         const VISIBILITY_MIN_AGE_MS = 60000;   // don't refetch if we just rendered
         let dataTimer = null;
         let lastRenderAt = 0;
+        let lastRoad = null;                   // snapshot behind the "water over the road" button
+
+        // Roadside reports. localStorage only — no backend, nothing leaves the device.
+        // Each entry captures the tide peak and river flow at the moment of the click,
+        // which is what a re-fitted mark needs.
+        const REPORT_KEY = 'cushmanReports';
+        function readReports() {
+            try {
+                const v = JSON.parse(localStorage.getItem(REPORT_KEY) || '[]');
+                return Array.isArray(v) ? v : [];
+            } catch (_) { return []; }
+        }
+        function writeReports(list) {
+            try { localStorage.setItem(REPORT_KEY, JSON.stringify(list.slice(-60))); } catch (_) { /* storage blocked */ }
+        }
 
         // Small promise memo for things that cannot change mid-session: NOAA
         // predictions for a given date are static, and the USGS p50 median is a
@@ -413,6 +505,17 @@
                 memo.set(key, { v, expires: Date.now() + ttlMs });
                 return v;
             }, err => { memo.delete(key); throw err; });
+        }
+
+        // One retry for agency feeds — NOAA and NWPS both 502/429 intermittently, and a
+        // single blip must not blank a section.
+        async function fetchWithRetry(fn, tries = 2, delayMs = 900) {
+            let last;
+            for (let i = 0; i < tries; i++) {
+                try { return await fn(); }
+                catch (e) { last = e; if (i < tries - 1) await new Promise(r => setTimeout(r, delayMs)); }
+            }
+            throw last;
         }
 
         lucide.createIcons();
@@ -579,25 +682,84 @@
             return out;
         }
 
-        // Period-of-record median for today's calendar day — memoised per day, since
+        // Period-of-record median flow for every calendar day (USGS daily statistics).
+        // The stat service is RDB-only, so parse the tab-separated text. One request
+        // covers the whole year, which is what the 7-day outlook needs; memoised since
         // it cannot change between polls.
-        function getMedian() {
-            const now = new Date();
-            const month = now.getMonth() + 1, day = now.getDate();
-            const key = `p50:${ROAD.usgsSite}:${localDateStr(now)}`;
-            return cached(key, 6 * 3600e3, async () => {
+        function medianTable() {
+            return cached(`p50table:${ROAD.usgsSite}:${localDateStr(new Date())}`, 6 * 3600e3, async () => {
                 const statUrl = `https://waterservices.usgs.gov/nwis/stat/?format=rdb&sites=${ROAD.usgsSite}` +
                     '&statReportType=daily&statTypeCd=p50&parameterCd=00060';
                 const txt = await (await fetch(statUrl)).text();
+                const tbl = {};
                 for (const line of txt.split('\n')) {
                     if (!line.startsWith('USGS\t')) continue;
                     const f = line.split('\t');
-                    if (+f[5] === month && +f[6] === day) {
-                        return { median: parseFloat(f[10]), monthly: fmtShortDate(localDateStr(now)) };
-                    }
+                    const k = `${String(f[5]).padStart(2, '0')}-${String(f[6]).padStart(2, '0')}`;
+                    tbl[k] = parseFloat(f[10]);
                 }
-                return null;
+                return tbl;
             });
+        }
+
+        // { median, monthly } for today — shape kept for the "River behind it" card.
+        async function getMedian() {
+            const tbl = await medianTable();
+            const dayKey = localDateStr(new Date()).slice(5);
+            const m = tbl[dayKey];
+            return m ? { median: m, monthly: fmtShortDate(localDateStr(new Date())) } : null;
+        }
+
+        // NWS/NWPS 7-day river forecast for Mapleton (MPLO3 is the same USGS gauge).
+        // The forecast-only series is ~6 KB; the combined observed+forecast stageflow is
+        // ~470 KB, so never request that. NWPS issues ~twice a day, memoise for an hour.
+        async function fetchNwpsForecastInner() {
+            const r = await fetch(`https://api.water.noaa.gov/nwps/v1/gauges/${ROAD.nwpsLid}/stageflow/forecast`);
+            if (!r.ok) throw new Error('NWPS HTTP ' + r.status);
+            const d = await r.json();
+            return {
+                issued: d.issuedTime ? new Date(d.issuedTime) : null,
+                points: (d.data || []).map(p => ({
+                    when: new Date(p.validTime),
+                    stage: p.primary,
+                    flow: (p.secondary != null) ? p.secondary * 1000 : null   // kcfs -> cfs
+                })).filter(p => isFinite(p.when.getTime()))
+            };
+        }
+
+        // Linear interpolation of the forecast series at an arbitrary local Date.
+        function forecastAt(fc, when) {
+            if (!fc || !fc.points.length) return null;
+            const pts = fc.points;
+            if (when < pts[0].when || when > pts[pts.length - 1].when) return null;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const a = pts[i], b = pts[i + 1];
+                if (when >= a.when && when <= b.when) {
+                    const f = (when - a.when) / (b.when - a.when || 1);
+                    return {
+                        stage: a.stage + (b.stage - a.stage) * f,
+                        flow: (a.flow != null && b.flow != null) ? a.flow + (b.flow - a.flow) * f : null
+                    };
+                }
+            }
+            return null;
+        }
+
+        // High/low extremes across a multi-day window in one small request.
+        async function fetchHiloRange(stationId, dateStr, hours) {
+            const url = 'https://api.tidesandcurrents.noaa.gov/api/prod/datagetter' +
+                `?product=predictions&station=${stationId}&datum=MLLW` +
+                '&time_zone=lst_ldt&units=english&format=json' +
+                `&begin_date=${noaaDate(dateStr)}&range=${hours}&interval=hilo`;
+            const r = await fetch(url);
+            if (!r.ok) throw new Error('NOAA HTTP ' + r.status);
+            const d = await r.json();
+            if (d.error) throw new Error(d.error.message);
+            return (d.predictions || []).map(item => ({
+                type: item.type === 'H' ? 'High' : 'Low',
+                when: parseNoaaLocal(item.t),
+                height: parseFloat(item.v)
+            }));
         }
 
         async function fetchAlerts() {
@@ -611,12 +773,25 @@
             }
         }
 
-        // Reported closures at Cushman came on ~8 ft king tides with the river up.
-        function roadVerdict(peakFt, riverRatio, alertLevel, mark) {
-            const elevated = riverRatio != null && riverRatio >= ROAD.riverElevatedRatio;
-            if (peakFt >= mark && (elevated || alertLevel >= 1)) return 'overflow';
-            if (peakFt >= mark) return 'watch';
-            if (peakFt >= mark - ROAD.watchBand && (elevated || alertLevel >= 2)) return 'watch';
+        // The calibrated mark slides with the river: 8.9 ft at normal-or-lower flow,
+        // down to 8.0 ft at 3x normal or more, log-linear between.
+        function floodMark(ratio) {
+            if (ratio == null || !isFinite(ratio)) return ROAD.markLowRiver;
+            const t = Math.min(1, Math.max(0, Math.log10(Math.max(ratio, 0.1)) / Math.log10(ROAD.ratioAtFull)));
+            return +(ROAD.markLowRiver + (ROAD.markHighRiver - ROAD.markLowRiver) * t).toFixed(2);
+        }
+
+        // Effective mark: a manual choice in the dropdown wins, otherwise the river-adjusted one.
+        function activeMark(ratio) {
+            return state.markMode === 'manual' ? state.mark : floodMark(ratio);
+        }
+
+        // A live NWS advisory/warning means conditions are already marginal, so it trims
+        // the mark slightly. Otherwise the verdict is just the peak against the mark.
+        function roadVerdict(peakFt, mark, alertLevel) {
+            const adj = mark - (alertLevel >= 2 ? 0.5 : alertLevel >= 1 ? 0.25 : 0);
+            if (peakFt >= adj) return 'overflow';
+            if (peakFt >= adj - ROAD.watchBand) return 'watch';
             return 'clear';
         }
 
@@ -651,7 +826,6 @@
             const panel = document.getElementById('hwyPanel');
             panel.classList.remove('hidden');
 
-            const mark = state.mark;
             const now = new Date();
             const curve = data.hourlyData;
 
@@ -668,16 +842,7 @@
                 peak = { height: c.height, when: c.when };
             }
 
-            let windows = exceedWindows(curve, mark, isToday ? now : null);
-            if (isToday && windows.length === 0) {
-                // Nothing left today — look at tomorrow so the answer stays useful.
-                const tomorrow = localDateStr(new Date(now.getTime() + 864e5));
-                const next = await cached(`tide:${STATIONS.cushman.id}:${tomorrow}`, 6 * 3600e3,
-                    () => fetchNoaaTides(STATIONS.cushman.id, tomorrow));
-                if (seq !== renderSeq) return;   // a newer render superseded this one
-                windows = exceedWindows(next.hourlyData, mark, null).map(w => ({ ...w, tomorrow: true }));
-            }
-
+            // River and alerts first: the mark now depends on today's flow ratio.
             const [river, alerts] = await Promise.all([fetchRiver(), fetchAlerts()]);
             if (seq !== renderSeq) return;
 
@@ -686,7 +851,22 @@
                 return /warning|severe|extreme/i.test(s) ? Math.max(lvl, 2) : Math.max(lvl, 1);
             }, 0);
             const ratio = (river.discharge != null && river.median) ? river.discharge / river.median : null;
-            const verdict = roadVerdict(peak.height, ratio, alertLevel, mark);
+            const mark = activeMark(ratio);
+            // A live advisory/warning trims the mark slightly, so compute the effective one here
+            // and use it for the windows and the wording.
+            const alertTrim = alertLevel >= 2 ? 0.5 : alertLevel >= 1 ? 0.25 : 0;
+            const effMark = +(mark - alertTrim).toFixed(2);
+            const verdict = roadVerdict(peak.height, mark, alertLevel);
+
+            let windows = exceedWindows(curve, effMark, isToday ? now : null);
+            if (isToday && windows.length === 0) {
+                // Nothing left today — look at tomorrow so the answer stays useful.
+                const tomorrow = localDateStr(new Date(now.getTime() + 864e5));
+                const next = await cached(`tide:${STATIONS.cushman.id}:${tomorrow}`, 6 * 3600e3,
+                    () => fetchNoaaTides(STATIONS.cushman.id, tomorrow));
+                if (seq !== renderSeq) return;   // a newer render superseded this one
+                windows = exceedWindows(next.hourlyData, effMark, null).map(w => ({ ...w, tomorrow: true }));
+            }
 
             const pill = document.getElementById('hwyVerdict');
             pill.className = `text-xs font-semibold px-3 py-1.5 rounded-full whitespace-nowrap ${VERDICT_STYLE[verdict]}`;
@@ -694,16 +874,23 @@
 
             const whenLabel = isToday ? 'today' : `on ${fmtShortDate(state.date)}`;
             const nextWin = windows[0];
+            const markWhy = state.markMode === 'manual'
+                ? 'mark you set'
+                : (ratio != null
+                    ? `mark for a river running ${ratio.toFixed(2)}× its ${river.monthly} normal`
+                    : 'mark (no river reading)');
+
+            const trimNote = alertTrim > 0
+                ? ` (trimmed ${alertTrim.toFixed(2)} ft by the active NWS ${alerts.relevant[0] ? alerts.relevant[0].event : 'advisory'})`
+                : '';
 
             let headline;
             if (verdict === 'overflow') {
-                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} — at or above the ${mark.toFixed(1)} ft mark with the river up or a flood alert active. Expect water at the low spot near the trestle.`;
+                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} is at or above the ${effMark.toFixed(2)} ft ${markWhy}${trimNote}. Expect water at the low spots — about four areas of the road and the trestle underpass flooded at this height in November 2026.`;
             } else if (verdict === 'watch') {
-                headline = peak.height >= mark
-                    ? `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} reaches the ${mark.toFixed(1)} ft mark, but the river is near normal and no flood alert is active — usually passable; watch it if rain sets in.`
-                    : `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} stays just under the ${mark.toFixed(1)} ft mark, with a flood alert or a high river behind it.`;
+                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} lands within ${ROAD.watchBand.toFixed(1)} ft of the ${effMark.toFixed(2)} ft ${markWhy}${trimNote}. Usually passable — check the camera and watch it if rain sets in.`;
             } else {
-                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} stays below the ${mark.toFixed(1)} ft mark — tide alone will not put water on the road.`;
+                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} stays below the ${effMark.toFixed(2)} ft ${markWhy}${trimNote}.`;
             }
             document.getElementById('hwyHeadline').textContent = headline;
 
@@ -711,12 +898,17 @@
             document.getElementById('hwyPeak').textContent = `${peak.height.toFixed(2)} ft at ${shortTime(peak.when)}`;
             const winEl = document.getElementById('hwyWindow');
             if (nextWin) {
-                winEl.innerHTML = `At/above ${mark.toFixed(1)} ft${nextWin.tomorrow ? ' tomorrow' : ''}: ` +
+                winEl.innerHTML = `At/above ${effMark.toFixed(2)} ft${nextWin.tomorrow ? ' tomorrow' : ''}: ` +
                     `<span class="text-slate-200 font-medium">${shortTime(nextWin.start)} – ${shortTime(nextWin.end)}</span> ` +
                     `(peak ${nextWin.peak.toFixed(2)} ft at ${shortTime(nextWin.peakAt)})`;
             } else {
-                winEl.textContent = `Never reaches ${mark.toFixed(1)} ft ${isToday ? 'in the next 24 h' : 'on this date'}.`;
+                winEl.textContent = `Never reaches ${effMark.toFixed(2)} ft ${isToday ? 'in the next 24 h' : 'on this date'}.`;
             }
+            document.getElementById('hwyMark').textContent = state.markMode === 'manual'
+                ? `Mark ${effMark.toFixed(2)} ft (manual${alertTrim > 0 ? `, −${alertTrim.toFixed(2)} advisory` : ''}) · river-adjusted would be ${floodMark(ratio).toFixed(2)} ft`
+                : (ratio != null
+                    ? `Mark ${effMark.toFixed(2)} ft — river ${ratio.toFixed(2)}× normal (${Math.round(river.discharge).toLocaleString()} cfs)` + (alertTrim > 0 ? `, −${alertTrim.toFixed(2)} for the advisory` : '')
+                    : `Mark ${effMark.toFixed(2)} ft — no river reading`);
 
             // card 2 — river
             const riverEl = document.getElementById('hwyRiver');
@@ -726,7 +918,7 @@
                 const bits = [];
                 if (ratio != null) {
                     const pct = Math.round((ratio - 1) * 100);
-                    const word = ratio >= ROAD.riverElevatedRatio ? 'well above'
+                    const word = ratio >= 2 ? 'well above'
                         : ratio >= 1.15 ? 'above'
                         : ratio <= 0.85 ? 'below' : 'near';
                     bits.push(`${word} the ${river.monthly} median of ${Math.round(river.median).toLocaleString()} cfs` +
@@ -756,11 +948,104 @@
                     : 'No flood, coastal or high-water alerts for this point.';
             }
 
+            // Snapshot for the "water is over the road" button.
+            lastRoad = { peak: peak.height, peakAt: peak.when, flow: river.discharge, ratio, mark, verdict };
+
+            // Keep the dashed mark line on the chart in step with the computed mark.
+            if (tideChartInstance) {
+                tideChartInstance.options.plugins.markLine.ft = mark;
+                tideChartInstance.update('none');
+            }
+
             panel.className = `rounded-2xl border overflow-hidden ${PANEL_BORDER[verdict]}`;
             const legend = document.getElementById('markLegend');
             legend.classList.remove('hidden');
             legend.classList.add('flex');
+
+            await renderOutlook(seq);
+            if (seq !== renderSeq) return;
+            renderReports();
             lucide.createIcons();
+        }
+
+        // ------------------------------------------------------- 7-day outlook
+        // For each of the next 7 days: that day's high tide (NOAA) against the NWS/NWRFC
+        // river forecast at the same moment, using the same sliding mark as today.
+        async function renderOutlook(seq) {
+            const body = document.getElementById('outlookBody');
+            const note = document.getElementById('outlookNote');
+            if (!body) return;
+
+            const now = new Date();
+            const today = localDateStr(now);
+            const [hiloR, fcR, tblR] = await Promise.allSettled([
+                cached(`hilo168:${STATIONS.cushman.id}:${today}`, 3 * 3600e3,
+                    () => fetchWithRetry(() => fetchHiloRange(STATIONS.cushman.id, today, 168))),
+                cached('nwps:forecast', 3600e3, () => fetchWithRetry(() => fetchNwpsForecastInner())),
+                medianTable()
+            ]);
+            if (seq !== renderSeq) return;
+            const hilo = hiloR.status === 'fulfilled' ? hiloR.value : [];
+            const fc = fcR.status === 'fulfilled' ? fcR.value : null;
+            const tbl = tblR.status === 'fulfilled' ? tblR.value : {};
+
+            if (!hilo.length) {
+                body.innerHTML = '<tr><td colspan="5" class="py-3 text-slate-500">Tide predictions for the next 7 days could not be loaded — reload to retry.</td></tr>';
+                note.textContent = '';
+                return;
+            }
+
+            const highsByDay = {};
+            for (const e of hilo) {
+                if (e.type !== 'High') continue;
+                const k = localDateStr(e.when);
+                if (!highsByDay[k] || e.height > highsByDay[k].height) highsByDay[k] = e;
+            }
+
+            const rows = [];
+            for (let i = 0; i < 7; i++) {
+                const d = localDateStr(new Date(now.getFullYear(), now.getMonth(), now.getDate() + i));
+                const hi = highsByDay[d];
+                if (!hi) continue;
+                if (i === 0 && hi.when < now) continue;          // today's high already passed
+                const f = forecastAt(fc, hi.when);
+                const med = tbl[d.slice(5)];
+                const ratio = (f && f.flow != null && med) ? f.flow / med : null;
+                const mark = activeMark(ratio);
+                const call = roadVerdict(hi.height, mark, 0);
+                rows.push({ d, hi, f, ratio, mark, call });
+            }
+
+            if (!rows.length) {
+                body.innerHTML = '<tr><td colspan="5" class="py-3 text-slate-500">No tide highs in the next 7 days.</td></tr>';
+                note.textContent = '';
+                return;
+            }
+
+            const CALL_STYLE = {
+                overflow: 'bg-rose-500/15 text-rose-300 border border-rose-500/40',
+                watch: 'bg-amber-500/15 text-amber-300 border border-amber-500/40',
+                clear: 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'
+            };
+            const CALL_SHORT = { overflow: 'Water likely', watch: 'Borderline', clear: 'Clear' };
+
+            body.innerHTML = rows.map(({ d, hi, f, ratio, mark, call }) => {
+                const day = new Date(d + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+                const river = (f && f.flow != null)
+                    ? `${Math.round(f.flow).toLocaleString()} cfs` + (ratio != null ? ` <span class="text-slate-500">· ${ratio.toFixed(2)}×</span>` : '')
+                    : '<span class="text-slate-500">no forecast</span>';
+                return `<tr>
+                    <td class="py-2 pr-3 whitespace-nowrap text-slate-200">${day}</td>
+                    <td class="py-2 pr-3 whitespace-nowrap"><span class="font-semibold text-white">${hi.height.toFixed(2)} ft</span> <span class="text-slate-500">${shortTime(hi.when)}</span></td>
+                    <td class="py-2 pr-3 whitespace-nowrap">${river}</td>
+                    <td class="py-2 pr-3 whitespace-nowrap">${mark.toFixed(2)} ft</td>
+                    <td class="py-2 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[11px] ${CALL_STYLE[call]}">${CALL_SHORT[call]}</span></td>
+                </tr>`;
+            }).join('');
+
+            note.textContent = fc && fc.issued
+                ? `NWS forecast issued ${fmtShortDate(localDateStr(fc.issued))} ${shortTime(fc.issued)} · mark auto-adjusts per day`
+                : 'NWS river forecast unavailable — marks assume a normal river';
         }
 
         // -------------------------------------------------------------- badge UI
@@ -1128,7 +1413,7 @@
                 + ` predictions for ${st.name} — ${fmtDate(state.date)}`;
 
             lucide.createIcons();
-            renderChart(tideData.hourlyData, isToday ? levelIdx : null, state.station === 'cushman' ? state.mark : null);
+            renderChart(tideData.hourlyData, isToday ? levelIdx : null, state.station === 'cushman' && state.markMode === 'manual' ? state.mark : null);
 
             // Road panel last: it shares the render token, so a late response from a
             // previous station or date can never repaint this view.
@@ -1162,9 +1447,27 @@
         });
 
         document.getElementById('markSelect').addEventListener('change', e => {
-            state.mark = parseFloat(e.target.value) || ROAD.defaultMark;
-            try { localStorage.setItem('cushmanMark', String(state.mark)); } catch (_) {}
+            const v = e.target.value;
+            if (v === 'auto') { state.markMode = 'auto'; }
+            else { state.markMode = 'manual'; state.mark = parseFloat(v) || ROAD.markLowRiver; }
+            try { localStorage.setItem('cushmanMark', v); } catch (_) {}
             updateDashboard();
+        });
+
+        // "Water is over the road now": log the current tide peak + river flow locally.
+        document.getElementById('reportBtn').addEventListener('click', () => {
+            if (!lastRoad) return;
+            const list = readReports();
+            list.push({
+                ts: new Date().toISOString(),
+                peak: lastRoad.peak,
+                peakAt: lastRoad.peakAt ? lastRoad.peakAt.toISOString() : null,
+                flow: lastRoad.flow,
+                ratio: lastRoad.ratio,
+                mark: lastRoad.mark
+            });
+            writeReports(list);
+            renderReports();
         });
 
         // "Remember this tab": pin/unpin the tab the visitor is looking at.
@@ -1173,12 +1476,40 @@
             syncPin();
         });
 
+        function renderReports() {
+            const box = document.getElementById('reportList');
+            const status = document.getElementById('reportStatus');
+            if (!box) return;
+            const list = readReports();
+            if (!list.length) { box.innerHTML = ''; return; }
+            const lowest = list.reduce((a, b) => (b.peak < a.peak ? b : a));
+            const rows = list.slice().reverse().slice(0, 6).map(r => {
+                const when = new Date(r.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+                return `<div class="flex flex-wrap gap-x-2">
+                    <span class="text-slate-300">${when}</span>
+                    <span>${Number(r.peak).toFixed(2)} ft tide</span>
+                    <span>${r.flow != null ? Math.round(r.flow).toLocaleString() + ' cfs' : '—'}</span>
+                    <span>${r.ratio != null ? r.ratio.toFixed(2) + '× normal' : ''}</span>
+                </div>`;
+            }).join('');
+            box.innerHTML = `<div class="text-slate-300">${list.length} logged in this browser · lowest flooding tide you've recorded: <span class="text-white font-semibold">${Number(lowest.peak).toFixed(2)} ft</span>` +
+                (lowest.ratio != null ? ` at river ${Number(lowest.ratio).toFixed(2)}× normal` : '') + `</div>
+                ${rows}
+                <button id="clearReports" class="underline hover:text-slate-200 mt-1">Clear logs</button>`;
+            const clear = document.getElementById('clearReports');
+            if (clear) clear.addEventListener('click', () => { writeReports([]); renderReports(); });
+            if (status) status.textContent = 'Saved locally. Nothing was sent anywhere.';
+        }
+
         (function initMark() {
-            let saved = NaN;
-            try { saved = parseFloat(localStorage.getItem('cushmanMark')); } catch (_) {}
-            if (isFinite(saved) && saved > 0) {
-                state.mark = saved;
-                document.getElementById('markSelect').value = String(saved);
+            let saved = null;
+            try { saved = localStorage.getItem('cushmanMark'); } catch (_) {}
+            if (saved && saved !== 'auto' && parseFloat(saved) > 0) {
+                state.mark = parseFloat(saved);
+                state.markMode = 'manual';
+                document.getElementById('markSelect').value = String(parseFloat(saved));
+            } else {
+                document.getElementById('markSelect').value = 'auto';
             }
         })();
 

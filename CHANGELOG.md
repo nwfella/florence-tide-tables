@@ -2,6 +2,19 @@
 
 All notable changes to the Siuslaw Tide Tracker. Live site: https://nwfella.github.io/florence-tide-tables/
 
+## v1.3.0 — 20 Dec 2026
+
+**A calibrated, river-adjusted mark, a 7-day forecast outlook, and a roadside report log.**
+
+- **The flooding mark now slides with the river.** Replaced the fixed 8.0 ft step plus an "elevated river" test — which under-called the November 2026 flooding (water over the road at 8.99–9.15 ft with the river at a third of normal) and would have called Christmas Eve borderline — with `mark = 8.9 − 0.4·clamp(log10(ratio)/log10(3), 0, 1)`: **8.9 ft** at normal-or-lower flow, easing to **8.5 ft** at ≥3× normal. Fitted to five reported events (Dec 2015, Jan 2021, Jan 2022, Nov 2026) and backtested — every known flood reads *overflow*, and the two known-dry days (Nov 23 & 27 2026, 8.62 / 8.65 ft) read *Borderline*, never *clear*. The wet end stops at 8.5 because 8.75 ft is the lowest tide on record that flooded the road.
+- **7-day outlook** — every upcoming high tide (NOAA, one 168 h `hilo` request) against the **NWS/NWRFC river forecast** at that moment (`api.water.noaa.gov/nwps/v1/gauges/MPLO3/stageflow/forecast`, 6 KB, 6-hourly, memoised 1 h), with that day's mark and call. NWPS flood *categories* are deliberately not shown — they're riverine thresholds 15–28 ft at Mapleton, unrelated to the road.
+- **"How the mark is set"** — a collapsible table of the calibration events (tide peak, river, ratio, reported outcome) and the note that the 2026 flooding post-dates the levee restoration next door and no gauge measures its effect.
+- **"Water is over the road now"** — one-tap log of the current tide peak + flow + ratio into `localStorage` (`cushmanReports`), showing the lowest flooding tide recorded. Nothing leaves the device; this is how the mark gets re-fitted with no gauge at Cushman.
+- **Flooding mark selector** gains `Auto (river-adjusted)` as the default; the manual 7.5–9.0 ft override still works and persists. The computed mark, the river ratio and any advisory trim are shown in the card and the headline (`Mark 8.25 ft — river 3.01× normal, −0.25 for the advisory`).
+- **Effective mark computed once** — NWS advisories trim it 0.25 ft (0.5 ft for warnings), and the trimmed value is used for the windows and every sentence, so the headline can no longer say "7.99 ft is at or above the 8.00 ft mark".
+- **Resilience** — `Promise.allSettled` plus one retry per feed for the outlook and the NWPS fetch (both 502/429 intermittently); each feed has its own failure text instead of a generic "no highs in 7 days".
+- Docs: README calibration table, feed notes and refresh table; regenerated `docs/cushman.png`.
+
 ## v1.2.0 — 19 Nov 2026
 
 **Default-tab setting, self-refresh, and the roadside camera.**
