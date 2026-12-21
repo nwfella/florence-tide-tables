@@ -60,7 +60,9 @@
   .bottom { bottom: 0; align-items: flex-end; }
 
   /* brand */
-  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; color: inherit; text-decoration: none; border-radius: 16px; }
+  .brand:hover h1 { color: #bae6fd; }
+  .brand:focus-visible { outline: 2px solid var(--cyan); outline-offset: 6px; }
   .brandmark {
     width: 46px; height: 46px; flex: none;
     border-radius: 12px; overflow: hidden;
@@ -213,6 +215,23 @@
   button:hover { background: rgba(14, 116, 144, .34); border-color: rgba(103, 232, 249, .6); }
   button:active { transform: translateY(1px); }
   button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  .controls a.backlink {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600;
+    color: #eaf8ff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(125, 211, 252, .42);
+    background: rgba(8, 30, 50, .66);
+    text-decoration: none;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background .18s ease, border-color .18s ease, transform .12s ease;
+  }
+  .controls a.backlink svg { width: 13px; height: 13px; flex: none; }
+  .controls a.backlink:hover { background: rgba(14, 116, 144, .42); border-color: rgba(103, 232, 249, .75); }
+  .controls a.backlink:active { transform: translateY(1px); }
+  .controls a.backlink:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
   .hint {
     margin: 10px 0 0;
     font-size: 11.5px;
@@ -269,7 +288,7 @@
 <div class="vignette" aria-hidden="true"></div>
 
 <header class="hud top">
-  <div class="brand">
+  <a class="brand" href="./" title="Back to the Siuslaw Tide Tracker">
     <div class="brandmark" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
         <defs>
@@ -300,7 +319,7 @@
       <h1>Rising water</h1>
       <p class="sub">An illustrated spring tide cycle, rising against the 8.25 ft flooding mark on OR 126 at Cushman.</p>
     </div>
-  </div>
+  </a>
 
   <div class="readout" id="readout">
     <div class="lvl"><span id="lvl">6.87</span><span class="unit">ft</span></div>
@@ -316,11 +335,15 @@
 <footer class="hud bottom">
   <div class="left">
     <div class="controls">
+      <a class="backlink" href="./" aria-label="Back to the Siuslaw Tide Tracker tide table">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+        Tide table
+      </a>
       <button id="play" type="button" aria-pressed="false">Pause</button>
       <button id="wave" type="button">Make a wave</button>
     </div>
     <p class="hint">Drag across the water — or click — to send ripples.</p>
-    <p class="fine">Illustration only, not live data — <a href="./">today's NOAA tide table →</a></p>
+    <p class="fine">Illustration only, not live data — <a href="./">back to the Siuslaw Tide Tracker →</a></p>
   </div>
   <div class="curve" aria-hidden="true">
     <div class="curveTop"><span>Spring tide cycle</span><span>2.0–10.4 ft</span></div>
