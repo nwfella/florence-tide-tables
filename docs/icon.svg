@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Siuslaw Tide Tracker: lighthouse casting beams over a rising tide">
+  <defs>
+    <linearGradient id="lhSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#18305c"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="lhSea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7deefc"/>
+      <stop offset="1" stop-color="#0a5f7d"/>
+    </linearGradient>
+    <linearGradient id="lhBeamL" x1="16" y1="0" x2="2.6" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fde68a" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fde68a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lhBeamR" x1="16" y1="0" x2="29.4" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fde68a" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#fde68a" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="7" fill="url(#lhSky)"/>
+  <circle cx="6.4" cy="6.6" r=".8" fill="#e2e8f0" opacity=".75"/>
+  <circle cx="25.8" cy="5.6" r=".7" fill="#e2e8f0" opacity=".65"/>
+  <circle cx="27.8" cy="12.4" r=".55" fill="#e2e8f0" opacity=".5"/>
+  <circle cx="16" cy="8.4" r="5.6" fill="#fde68a" opacity=".13"/>
+  <path d="M14 11.6 L2.6 7.6 L2.6 15.6 Z" fill="url(#lhBeamL)"/>
+  <path d="M18 11.6 L29.4 7.6 L29.4 15.6 Z" fill="url(#lhBeamR)"/>
+  <path d="M12 27 L14 11.8 H18 L20 27 Z" fill="#f8fafc"/>
+  <path d="M13.3 16 H18.7 L18.3 20 H13.7 Z" fill="#ef4444"/>
+  <rect x="13.7" y="9.6" width="4.6" height="2.2" rx=".5" fill="#1e293b"/>
+  <rect x="14.5" y="7" width="3" height="2.8" rx=".5" fill="#fde68a"/>
+  <path d="M13.9 7.2 L16 3.4 L18.1 7.2 Z" fill="#ef4444"/>
+  <path d="M1 26 C5.4 23.6 8.8 23.8 12 25.6 C15.2 27.4 19 27.6 22.2 25.8 C25.2 24.2 28.4 24 31 25.2 V31 H1 Z" fill="url(#lhSea)"/>
+  <path d="M1 28.8 C6 26.6 10.4 27.4 14.6 29 C19 30.6 25 29.8 31 27.2 V31 H1 Z" fill="#083b52"/>
+  <path d="M4.4 24.8 C6.4 23.8 8.4 23.8 10.4 24.6" stroke="#a5f3fc" stroke-width="1.2" stroke-linecap="round" opacity=".8" fill="none"/>
+</svg>

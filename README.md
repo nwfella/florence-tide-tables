@@ -4,6 +4,8 @@ A single-file tide dashboard for the Siuslaw River, Oregon — **Florence** (NOA
 
 **Live:** https://nwfella.github.io/florence-tide-tables/
 
+**Rising water** — an animated, illustrated spring-tide cycle rising past the 8.25 ft flooding mark: **[nwfella.github.io/florence-tide-tables/tide-rise.html](https://nwfella.github.io/florence-tide-tables/tide-rise.html)** (single-file canvas graphic — click or drag the water to stir it).
+
 ![Florence tide dashboard](docs/preview.png)
 
 ## What it does
@@ -163,7 +165,7 @@ Runtime dependencies are three public CDNs: Tailwind (Play CDN), Chart.js 4, and
 
 ## Version
 
-Current: **v1.3.0**. Full history in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/nwfella/florence-tide-tables/releases).
+Current: **v1.4.0**. Full history in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/nwfella/florence-tide-tables/releases).
 
 ## License
 
