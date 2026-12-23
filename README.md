@@ -22,14 +22,15 @@ A single-file tide dashboard for the Siuslaw River, Oregon — **Florence** (NOA
 
 ![Cushman OR 126 view](docs/cushman.png)
 
-- **Verdict pill** — *Tide below the mark* / *Borderline* / *Water on the road likely*.
-- **Tide vs. the mark** — the day's predicted peak, the exact window the tide sits at or above the mark, and the mark in play with the reason for it (`Mark 8.25 ft — river 3.01× normal, −0.25 for the advisory`).
+- **Verdict pill** — *Tide below the mark* / *Borderline · check camera* / *Water on the road likely*. A peak within 0.25 ft of the mark, or any peak while the river runs between 1.1× and 2.5× normal (a flow band with no observed flood or dry event), is downgraded to **Borderline** — the fit is not trusted that close to the edge.
+- **Tide vs. the mark** — the day's predicted peak, the exact window the tide sits at or above the mark, and the mark in play with the reason for it (`Mark 8.52 ft — river 1.41× normal (5,230 cfs), −0.25 for the Coastal Flood Advisory · flow band uncalibrated`).
+- **Estuary check** — the one *observed* water-level record nearby: USGS **143076492** at the Hwy 101 bridge in Florence (live since Aug 2026). Local gage datum, **not MLLW**, and published with a lag, so it is shown for trend only (`13.70 ft gage height, rising (+1.46 ft vs ~1 h earlier) · read 10:00 AM`).
 - **River behind it** — live USGS discharge and gage height at Mapleton (upstream), compared with that calendar day's **50th-percentile flow** over the gauge's record, so "408 cfs" becomes "near the Oct 27 median of 385 cfs".
-- **NWS alerts** — active flood / coastal / high-water alerts for the point, straight from `api.weather.gov`. An advisory or warning trims the mark slightly (0.25 / 0.5 ft) and the headline says so.
+- **NWS alerts** — active flood / coastal / high-water alerts for the point, straight from `api.weather.gov`. Only **flood or coastal** alerts trim the mark (0.5 ft for a warning, 0.25 ft for a watch or advisory); wind, high-surf and other non-water alerts are context and never move the threshold.
 - **Next 7 days — high tides vs the river forecast** — every upcoming high tide against the NWS/NWRFC forecast river flow at that moment, with that day's mark and call. This is the forward-looking half: it is what flags a king tide three days out.
 - **How the mark is set** — a collapsible table of the events the mark is fitted to (with tide, river ratio and reported outcome), so anyone can see why it sits where it does.
 - **ODOT camera** — the TripCheck still from **OR 126 at Cushman, MP 3.05, looking east** at the trestle underpass. It's the one pane that shows water on the road directly; the frame carries its own "Updated" stamp, and the page re-fetches it every minute while the tab is visible.
-- **Water is over the road now** — a one-tap log that stores the current tide peak, flow and ratio in this browser (`localStorage`), and reports the lowest flooding tide you've recorded. Nothing leaves the device. With no gauge at Cushman, roadside reports are how the mark gets re-fitted.
+- **Water is over the road now / Checked — road is dry** — two one-tap logs that store the day's tide peak, flow and ratio in this browser (`localStorage`) and report the lowest flooding tide alongside the highest dry tide you've recorded. Nothing leaves the device. With no gauge at Cushman, roadside reports — wet *and* dry — are how the mark gets re-fitted (the fit's negatives matter as much as its positives).
 - A dashed **flooding-mark line** on the chart, and a **Flooding mark** selector — `Auto (river-adjusted)` by default, or a manual 7.5 / 8.0 / 8.5 / 9.0 ft override that persists in `localStorage`.
 
 Both views share one date picker and one render pipeline, and a render-token guard drops any late response from a previous station or date, so the two views can never disagree about the same state.
@@ -71,11 +72,18 @@ Decision rule (also spelled out in the panel footer):
 ```
 river ratio = discharge / that calendar day's p50 median
 mark        = 8.9 - 0.4 * clamp( log10(ratio) / log10(3), 0, 1 )   # 8.9 ft at normal-or-lower, 8.5 ft at >= 3x
-effMark     = mark - 0.5 (warning-level alert) | mark - 0.25 (advisory) | mark (none)
-overflow    = peak >= effMark
-watch       = peak >= effMark - 0.4
+effMark     = mark - trim, trim = max over active alerts:
+              0.5 ft  flood / coastal WARNING (or Severe/Extreme),
+              0.25 ft flood / coastal watch or advisory,
+              0       anything else (wind, high surf, outlook) — never trims
+margin      = peak - effMark
+uncertain   = |margin| <= 0.25   OR   ratio in [1.1, 2.5]   # no observed flood or dry event in that band
+overflow    = margin >= 0 and not uncertain
+watch       = margin >= -0.4   ("Borderline — check the camera")
 clear       = otherwise
 ```
+
+**Why the two uncertain zones exist.** A 0.1–0.25 ft peak over the mark is inside the six-event fit's error (Nov 24 2026 flooded at 8.99 ft, only 0.09 ft over the low-river mark; Nov 27 stayed dry at 8.65 ft, 0.25 ft under it). And the river-flow axis has a hole: the only observed dry event sits at **1.08× normal** and the lowest big-river closure at **2.5×**, so anything between 1.1× and 2.5× is the sliding mark extrapolating with no data. The app answers both with *Borderline — check the camera* instead of "likely". This is what **Dec 23 2026** demonstrated: a predicted 9.19 ft peak at Cushman with the river at 1.41× normal and a Coastal Flood Advisory was being called *Water on the road likely*, yet the 11:41 AM camera frame (13 minutes after the predicted high) showed wet asphalt and a puddle, not water across the road.
 
 **Why the mark slides, and where the numbers come from.** It is fitted to reported flooding at this spot — not to an official flood stage, and not to a hydraulic model:
 
@@ -93,7 +101,7 @@ So the mark sits at **8.9 ft** when the river is normal-or-lower and slides to *
 
 **Hard limitations**
 
-- Station 9434068 has been **predictions-only since its sensor was removed in 2018** — there is no observed water level to compare against, so the app cannot confirm water is on the road; the ODOT camera and the report log are the only ground truth.
+- Station 9434068 has been **predictions-only since its sensor was removed in 2018** — there is no observed water level at Cushman, so the app cannot confirm water is on the road. The nearest real water-level record is the USGS gage at the Hwy 101 bridge in Florence (**143076492**, live since Aug 2026) — local gage datum, not MLLW, and it publishes with a lag, so the app shows it for trend only. The ODOT camera and the report log (wet and dry) are the only ground truth at the road.
 - The USGS gauge is **~15 river miles upstream at Mapleton**, so rain falling below it is not in the flow number.
 - Tide gates, culverts, the 2026 restoration and local drainage aren't modelled; the river ratio is a proxy for how hard the Siuslaw is pushing back.
 - **ODOT decides closures.** The panel links [TripCheck](https://tripcheck.com/) for the actual road status.
@@ -165,7 +173,7 @@ Runtime dependencies are three public CDNs: Tailwind (Play CDN), Chart.js 4, and
 
 ## Version
 
-Current: **v1.4.0**. Full history in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/nwfella/florence-tide-tables/releases).
+Current: **v1.5.0**. Full history in [CHANGELOG.md](CHANGELOG.md) and on the [releases page](https://github.com/nwfella/florence-tide-tables/releases).
 
 ## License
 

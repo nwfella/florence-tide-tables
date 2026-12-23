@@ -131,10 +131,10 @@
                             <p id="hwyHeadline" class="text-sm text-slate-300 mt-1">Reading the tide at Cushman…</p>
                         </div>
                     </div>
-                    <div class="flex items-center gap-3 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 shrink-0 max-w-full">
                         <label class="text-[11px] text-slate-400 flex items-center gap-1.5">
-                            Flooding mark
-                            <select id="markSelect" class="bg-slate-900 border border-slate-700 rounded-md text-slate-200 text-xs px-2 py-1 outline-none cursor-pointer">
+                            <span class="hidden sm:inline">Flooding mark</span>
+                            <select id="markSelect" class="bg-slate-900 border border-slate-700 rounded-md text-slate-200 text-xs px-2 py-1 outline-none cursor-pointer" aria-label="Flooding mark">
                                 <option value="auto" selected>Auto (river-adjusted)</option>
                                 <option value="7.5">7.5 ft</option>
                                 <option value="8">8.0 ft</option>
@@ -157,6 +157,7 @@
                     <div id="hwyPeak" class="text-lg font-bold text-white">--</div>
                     <div id="hwyWindow" class="text-xs text-slate-400 mt-1 leading-relaxed">--</div>
                     <div id="hwyMark" class="text-[11px] text-slate-500 mt-1.5">--</div>
+                    <div id="hwyBridge" class="text-[11px] text-slate-500 mt-1.5">Estuary check: loading…</div>
                 </div>
                 <!-- River -->
                 <div class="bg-slate-800/40 p-4">
@@ -230,13 +231,15 @@
                             </table>
                         </div>
                         <p>The November 2026 rows are the ones that changed the rule: water crossed the road on a <em>low</em> river. Every closure before that came with the river at 2.5–6.6× normal. There is no gauge on the road itself — the nearest USGS gauge is ~15 river miles upstream at Mapleton, so rain falling below it isn't captured, and no agency measures how much the 2026 levee restoration next door changed local drainage.</p>
+                        <p>No event has been observed either way between <span class="text-slate-200">1.1× and 2.5× normal</span> — the two ends of that band are the highest dry tide (8.65 ft at 1.08×) and the lowest big-river closure (8.75 ft at 2.5×). Peaks in that band, or within 0.25 ft of the mark, are called <span class="text-amber-300">Borderline — check the camera</span> rather than "likely".</p>
                     </div>
                 </details>
 
                 <div class="text-xs text-slate-400">
                     <div class="flex flex-wrap items-center gap-2">
                         <button id="reportBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-medium px-3 py-1.5 rounded-lg transition">Water is over the road now</button>
-                        <span id="reportStatus" class="text-slate-500">Logs today's tide + river in this browser only — nothing is sent anywhere.</span>
+                        <button id="dryBtn" class="bg-slate-700 hover:bg-slate-600 text-slate-100 text-xs font-medium px-3 py-1.5 rounded-lg transition">Checked — road is dry</button>
+                        <span id="reportStatus" class="text-slate-500">Both buttons log today's tide peak + river in this browser only — nothing is sent anywhere.</span>
                     </div>
                     <div id="reportList" class="mt-2 space-y-1 text-[11px] text-slate-400"></div>
                 </div>
@@ -262,10 +265,9 @@
 
             <div class="px-5 py-3 bg-slate-900/60 border-t border-slate-700/60 text-[11px] leading-relaxed text-slate-500">
                 <span class="text-slate-400">Estimate, not an official road report.</span>
-                Tide is NOAA's harmonic prediction for Cushman (9434068); river flow is live USGS at Mapleton, the 7-day forecast is NWS/NWRFC; alerts are live NWS.
-                Water has crossed OR 126 here from about 8.5 ft when the river is up — and from about 9 ft on a low river, which is what November 2026 looked like. ODOT decides closures, so check
+                Tide is NOAA's harmonic prediction for Cushman (9434068; no sensor there since 2018); river flow is live USGS at Mapleton, the 7-day forecast is NWS/NWRFC; alerts are live NWS; the estuary check is the USGS gage at the Hwy 101 bridge in Florence. Only flood or coastal alerts trim the mark — a wind or high-surf alert never does. Water has crossed OR 126 here from about 8.5 ft when the river is up and from about 9 ft on a low river (November 2026), but the mark is fitted to a handful of reports: calls near the mark or with the river between 1.1× and 2.5× normal read <span class="text-amber-300/90">Borderline</span>. ODOT decides closures, so check
                 <a href="https://tripcheck.com/" target="_blank" rel="noopener" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600">TripCheck</a>
-                before you drive.
+                and the camera before you drive.
             </div>
         </section>
 
@@ -415,7 +417,7 @@
         <p>Florence &amp; Cushman, Oregon (Siuslaw River) • Predictions from the <a href="https://api.tidesandcurrents.noaa.gov/api/prod/" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">NOAA CO-OPS Data API</a> • River flow <a href="https://waterdata.usgs.gov/monitoring-location/14307620/" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">USGS 14307620</a></p>
         <p>Heights referenced to MLLW, feet • Tides are predictions, not observations — never use for navigation.</p>
         <p>Road-water status at Cushman is a tide-and-flow estimate, <span class="text-slate-400">not an ODOT closure report</span>.</p>
-        <p class="pt-1"><a href="https://github.com/nwfella/florence-tide-tables" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">Source &amp; build notes on GitHub</a> · <a href="tide-rise.html" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600">Rising water graphic</a> · <a href="https://github.com/nwfella/florence-tide-tables/releases" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">v1.4.0</a> · <a href="https://github.com/nwfella" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">Portfolio</a></p>
+        <p class="pt-1"><a href="https://github.com/nwfella/florence-tide-tables" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">Source &amp; build notes on GitHub</a> · <a href="tide-rise.html" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600">Rising water graphic</a> · <a href="https://github.com/nwfella/florence-tide-tables/releases" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">v1.5.0</a> · <a href="https://github.com/nwfella" class="text-slate-400 hover:text-cyan-400 underline decoration-slate-600" target="_blank" rel="noopener">Portfolio</a></p>
     </footer>
 
     <!-- Application Script -->
@@ -458,6 +460,10 @@
             markLowRiver: 8.9,             // ft MLLW at 9434068, river <= normal
             markHighRiver: 8.5,            // ...at river >= ratioAtFull x normal
             ratioAtFull: 3.0,
+            ratioGapLo: 1.1,               // highest observed dry event: Nov 27 2026, 8.65 ft at 1.08x
+            ratioGapHi: 2.5,               // lowest observed big-river closure: Dec 2015 at 2.5x — nothing between
+            markUncertainBand: 0.25,       // a peak this close to the mark is inside the six-event fit's error
+            estuarySite: '143076492',      // USGS Siuslaw River at Hwy 101 bridge, Florence — observed 00065
             watchBand: 0.4                 // ft below the mark that still deserves a look
         };
 
@@ -721,6 +727,33 @@
             return out;
         }
 
+        // Observed check — USGS 143076492, Siuslaw River at the Hwy 101 bridge in Florence.
+        // A real 15-minute water-level record in the lower estuary (site live since Aug 2026).
+        // It reports local gage height, NOT MLLW, and with a lag, so it cannot be compared
+        // with the tide prediction in feet — but it shows what the water actually did:
+        // the latest reading, its trend over the last hour, and how stale it is.
+        async function fetchEstuaryGauge() {
+            try {
+                const url = `https://waterservices.usgs.gov/nwis/iv/?format=json&sites=${ROAD.estuarySite}&parameterCd=00065&period=P1D&siteStatus=all`;
+                const d = await (await fetch(url)).json();
+                const ts = (d.value && d.value.timeSeries && d.value.timeSeries[0]) || null;
+                const vals = ((ts && ts.values && ts.values[0] && ts.values[0].value) || [])
+                    .map(v => ({ ft: parseFloat(v.value), when: new Date(v.dateTime) }))
+                    .filter(v => isFinite(v.ft) && isFinite(v.when.getTime()));
+                if (!vals.length) return null;
+                const last = vals[vals.length - 1];
+                let ref = null;
+                for (let i = vals.length - 2; i >= 0; i--) {
+                    if (last.when - vals[i].when >= 45 * 60e3) { ref = vals[i]; break; }
+                }
+                const delta = ref ? +(last.ft - ref.ft).toFixed(2) : null;
+                const trend = delta == null ? '' : delta > 0.05 ? 'rising' : delta < -0.05 ? 'falling' : 'steady';
+                return { ft: last.ft, when: last.when, delta, trend };
+            } catch (_) {
+                return null;
+            }
+        }
+
         // Period-of-record median flow for every calendar day (USGS daily statistics).
         // The stat service is RDB-only, so parse the tab-separated text. One request
         // covers the whole year, which is what the 7-day outlook needs; memoised since
@@ -825,12 +858,32 @@
             return state.markMode === 'manual' ? state.mark : floodMark(ratio);
         }
 
-        // A live NWS advisory/warning means conditions are already marginal, so it trims
-        // the mark slightly. Otherwise the verdict is just the peak against the mark.
-        function roadVerdict(peakFt, mark, alertLevel) {
-            const adj = mark - (alertLevel >= 2 ? 0.5 : alertLevel >= 1 ? 0.25 : 0);
-            if (peakFt >= adj) return 'overflow';
-            if (peakFt >= adj - ROAD.watchBand) return 'watch';
+        // Only flood / coastal water alerts move the mark. Wind, high-surf, hydrologic
+        // outlook and other products are context — a High Wind Warning must never
+        // trim a road-water threshold. Warning-severity water alerts trim 0.5 ft,
+        // watches / advisories trim 0.25 ft.
+        function waterAlertTrim(p) {
+            const ev = String((p && p.event) || '');
+            if (!/flood|coastal/i.test(ev)) return 0;
+            return /warning|severe|extreme/i.test(`${ev} ${(p && p.severity) || ''}`) ? 0.5 : 0.25;
+        }
+
+        // Verdict for a day's peak against the effective mark. Two zones are deliberately
+        // NOT called "likely":
+        //   - a peak within markUncertainBand of the mark — inside the six-event fit's error
+        //     (Nov 24 2026 flooded at 8.99 ft, 0.09 ft over the mark; Nov 27 stayed dry at
+        //     8.65 ft, 0.25 ft under it);
+        //   - any peak while the river sits between ratioGapLo and ratioGapHi — the band
+        //     between the highest observed dry event (1.08x) and the lowest big-river
+        //     closure (2.5x), where the sliding mark is pure extrapolation.
+        // Both downgrade to 'watch' ("Borderline — check the camera").
+        function roadVerdict(peakFt, mark, alertTrim, ratio) {
+            const adj = mark - (alertTrim || 0);
+            const margin = peakFt - adj;
+            const uncertainRatio = ratio != null && isFinite(ratio) &&
+                ratio >= ROAD.ratioGapLo && ratio <= ROAD.ratioGapHi;
+            if (margin >= 0 && margin > ROAD.markUncertainBand && !uncertainRatio) return 'overflow';
+            if (margin >= -ROAD.watchBand) return 'watch';
             return 'clear';
         }
 
@@ -881,21 +934,20 @@
                 peak = { height: c.height, when: c.when };
             }
 
-            // River and alerts first: the mark now depends on today's flow ratio.
-            const [river, alerts] = await Promise.all([fetchRiver(), fetchAlerts()]);
+            // River, alerts and the observed estuary check first: the mark depends on today's flow ratio.
+            const [river, alerts, bridge] = await Promise.all([fetchRiver(), fetchAlerts(), fetchEstuaryGauge()]);
             if (seq !== renderSeq) return;
 
-            const alertLevel = alerts.relevant.reduce((lvl, p) => {
-                const s = `${p.event} ${p.severity}`;
-                return /warning|severe|extreme/i.test(s) ? Math.max(lvl, 2) : Math.max(lvl, 1);
-            }, 0);
             const ratio = (river.discharge != null && river.median) ? river.discharge / river.median : null;
             const mark = activeMark(ratio);
-            // A live advisory/warning trims the mark slightly, so compute the effective one here
-            // and use it for the windows and the wording.
-            const alertTrim = alertLevel >= 2 ? 0.5 : alertLevel >= 1 ? 0.25 : 0;
+            // Only flood / coastal alerts trim the mark. The effective mark is computed once
+            // here so the windows, headline and the chart line can never disagree.
+            const alertTrim = alerts.relevant.reduce((t, p) => Math.max(t, waterAlertTrim(p)), 0);
+            const trimAlert = alerts.relevant.find(p => waterAlertTrim(p) === alertTrim && alertTrim > 0);
             const effMark = +(mark - alertTrim).toFixed(2);
-            const verdict = roadVerdict(peak.height, mark, alertLevel);
+            const verdict = roadVerdict(peak.height, mark, alertTrim, ratio);
+            const margin = +(peak.height - effMark).toFixed(2);
+            const ratioGap = ratio != null && ratio >= ROAD.ratioGapLo && ratio <= ROAD.ratioGapHi;
 
             let windows = exceedWindows(curve, effMark, isToday ? now : null);
             if (isToday && windows.length === 0) {
@@ -909,7 +961,10 @@
 
             const pill = document.getElementById('hwyVerdict');
             pill.className = `text-xs font-semibold px-3 py-1.5 rounded-full whitespace-nowrap ${VERDICT_STYLE[verdict]}`;
-            pill.textContent = VERDICT_TEXT[verdict];
+            // On narrow screens the pill drops the suffix so it cannot be clipped by the panel.
+            pill.innerHTML = verdict === 'watch'
+                ? 'Borderline<span class="hidden md:inline"> · check camera</span>'
+                : VERDICT_TEXT[verdict];
 
             const whenLabel = isToday ? 'today' : `on ${fmtShortDate(state.date)}`;
             const nextWin = windows[0];
@@ -920,16 +975,22 @@
                     : 'mark (no river reading)');
 
             const trimNote = alertTrim > 0
-                ? ` (trimmed ${alertTrim.toFixed(2)} ft by the active NWS ${alerts.relevant[0] ? alerts.relevant[0].event : 'advisory'})`
+                ? ` (trimmed ${alertTrim.toFixed(2)} ft by the active NWS ${trimAlert ? trimAlert.event : 'advisory'})`
                 : '';
 
             let headline;
             if (verdict === 'overflow') {
-                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} is at or above the ${effMark.toFixed(2)} ft ${markWhy}${trimNote}. Expect water at the low spots — about four areas of the road and the trestle underpass flooded at this height in November 2026.`;
+                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} is ${margin.toFixed(2)} ft above the ${effMark.toFixed(2)} ft ${markWhy}${trimNote}. Expect water at the low spots — about four areas of the road and the trestle underpass flooded near this height in November 2026.`;
             } else if (verdict === 'watch') {
-                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} lands within ${ROAD.watchBand.toFixed(1)} ft of the ${effMark.toFixed(2)} ft ${markWhy}${trimNote}. Usually passable — check the camera and watch it if rain sets in.`;
+                if (margin >= 0 && ratioGap) {
+                    headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} sits ${margin.toFixed(2)} ft above the ${effMark.toFixed(2)} ft ${markWhy}${trimNote} — but the river is at ${ratio.toFixed(2)}× normal, inside the ${ROAD.ratioGapLo.toFixed(1)}–${ROAD.ratioGapHi.toFixed(1)}× band where no flood or dry event has been observed, so the river-adjusted mark is an extrapolation. Borderline — check the camera before you drive.`;
+                } else if (margin >= 0) {
+                    headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} clears the ${effMark.toFixed(2)} ft ${markWhy}${trimNote} by only ${margin.toFixed(2)} ft — inside the fit's error. Borderline — check the camera before you drive.`;
+                } else {
+                    headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} lands within ${ROAD.watchBand.toFixed(1)} ft of the ${effMark.toFixed(2)} ft ${markWhy}${trimNote} (${Math.abs(margin).toFixed(2)} ft under). Borderline — check the camera before you drive.`;
+                }
             } else {
-                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} stays below the ${effMark.toFixed(2)} ft ${markWhy}${trimNote}.`;
+                headline = `Predicted peak of ${peak.height.toFixed(2)} ft at ${shortTime(peak.when)} ${whenLabel} stays ${Math.abs(margin).toFixed(2)} ft below the ${effMark.toFixed(2)} ft ${markWhy}${trimNote}.`;
             }
             document.getElementById('hwyHeadline').textContent = headline;
 
@@ -943,11 +1004,25 @@
             } else {
                 winEl.textContent = `Never reaches ${effMark.toFixed(2)} ft ${isToday ? 'in the next 24 h' : 'on this date'}.`;
             }
-            document.getElementById('hwyMark').textContent = state.markMode === 'manual'
-                ? `Mark ${effMark.toFixed(2)} ft (manual${alertTrim > 0 ? `, −${alertTrim.toFixed(2)} advisory` : ''}) · river-adjusted would be ${floodMark(ratio).toFixed(2)} ft`
+            let markTxt = state.markMode === 'manual'
+                ? `Mark ${effMark.toFixed(2)} ft (manual${alertTrim > 0 ? `, −${alertTrim.toFixed(2)} for the ${trimAlert ? trimAlert.event : 'advisory'}` : ''}) · river-adjusted would be ${floodMark(ratio).toFixed(2)} ft`
                 : (ratio != null
-                    ? `Mark ${effMark.toFixed(2)} ft — river ${ratio.toFixed(2)}× normal (${Math.round(river.discharge).toLocaleString()} cfs)` + (alertTrim > 0 ? `, −${alertTrim.toFixed(2)} for the advisory` : '')
+                    ? `Mark ${effMark.toFixed(2)} ft — river ${ratio.toFixed(2)}× normal (${Math.round(river.discharge).toLocaleString()} cfs)` + (alertTrim > 0 ? `, −${alertTrim.toFixed(2)} for the ${trimAlert ? trimAlert.event : 'advisory'}` : '')
                     : `Mark ${effMark.toFixed(2)} ft — no river reading`);
+            if (ratioGap && state.markMode !== 'manual') markTxt += ' · flow band uncalibrated';
+            document.getElementById('hwyMark').textContent = markTxt;
+
+            // card 1b — observed check: USGS gage at the Hwy 101 bridge (real water level, local datum)
+            const bridgeEl = document.getElementById('hwyBridge');
+            if (bridge) {
+                const ago = fmtDuration(now - bridge.when);
+                const trendTxt = bridge.trend
+                    ? `, ${bridge.trend}${bridge.delta != null ? ` (${bridge.delta > 0 ? '+' : ''}${bridge.delta.toFixed(2)} ft vs ~1 h earlier)` : ''}`
+                    : '';
+                bridgeEl.innerHTML = `Estuary check — <a class="underline decoration-slate-600 hover:text-cyan-400" href="https://waterdata.usgs.gov/monitoring-location/${ROAD.estuarySite}/" target="_blank" rel="noopener">USGS ${ROAD.estuarySite}</a> at the Hwy 101 bridge: <span class="text-slate-300">${bridge.ft.toFixed(2)} ft</span> gage height${trendTxt} · read ${shortTime(bridge.when)} (${ago} ago) · local gage datum, not MLLW — trend only`;
+            } else {
+                bridgeEl.textContent = 'Estuary check — USGS Hwy 101 bridge gauge unavailable (it publishes with a lag).';
+            }
 
             // card 2 — river
             const riverEl = document.getElementById('hwyRiver');
@@ -987,8 +1062,8 @@
                     : 'No flood, coastal or high-water alerts for this point.';
             }
 
-            // Snapshot for the "water is over the road" button.
-            lastRoad = { peak: peak.height, peakAt: peak.when, flow: river.discharge, ratio, mark, verdict };
+            // Snapshot for the "water is over the road" / "checked — road is dry" buttons.
+            lastRoad = { peak: peak.height, peakAt: peak.when, flow: river.discharge, ratio, mark, effMark, verdict };
 
             // Keep the dashed mark line on the chart in step with the computed mark.
             if (tideChartInstance) {
@@ -1051,7 +1126,7 @@
                 const med = tbl[d.slice(5)];
                 const ratio = (f && f.flow != null && med) ? f.flow / med : null;
                 const mark = activeMark(ratio);
-                const call = roadVerdict(hi.height, mark, 0);
+                const call = roadVerdict(hi.height, mark, 0, ratio);
                 rows.push({ d, hi, f, ratio, mark, call });
             }
 
@@ -1493,11 +1568,15 @@
             updateDashboard();
         });
 
-        // "Water is over the road now": log the current tide peak + river flow locally.
-        document.getElementById('reportBtn').addEventListener('click', () => {
+        // "Water is over the road now" / "Checked — road is dry": log the day's tide peak +
+        // river in this browser only. The dry logs matter as much as the wet ones — the
+        // fit's negatives (Nov 23 & 27 2026, 8.62 & 8.65 ft, no flooding) are what keep the
+        // mark honest, so a miss like 9.19 ft with a dry road should be recordable too.
+        function logReport(kind) {
             if (!lastRoad) return;
             const list = readReports();
             list.push({
+                kind,
                 ts: new Date().toISOString(),
                 peak: lastRoad.peak,
                 peakAt: lastRoad.peakAt ? lastRoad.peakAt.toISOString() : null,
@@ -1507,7 +1586,9 @@
             });
             writeReports(list);
             renderReports();
-        });
+        }
+        document.getElementById('reportBtn').addEventListener('click', () => logReport('water'));
+        document.getElementById('dryBtn').addEventListener('click', () => logReport('dry'));
 
         // "Remember this tab": pin/unpin the tab the visitor is looking at.
         document.getElementById('pinDefault').addEventListener('change', e => {
@@ -1521,18 +1602,29 @@
             if (!box) return;
             const list = readReports();
             if (!list.length) { box.innerHTML = ''; return; }
-            const lowest = list.reduce((a, b) => (b.peak < a.peak ? b : a));
-            const rows = list.slice().reverse().slice(0, 6).map(r => {
+            const norm = list.map(r => ({ ...r, kind: r.kind === 'dry' ? 'dry' : 'water' }));
+            const wet = norm.filter(r => r.kind === 'water');
+            const dry = norm.filter(r => r.kind === 'dry');
+            const lowest = wet.length ? wet.reduce((a, b) => (b.peak < a.peak ? b : a)) : null;
+            const highestDry = dry.length ? dry.reduce((a, b) => (b.peak > a.peak ? b : a)) : null;
+            const rows = norm.slice().reverse().slice(0, 8).map(r => {
                 const when = new Date(r.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+                const tag = r.kind === 'dry'
+                    ? '<span class="text-emerald-300/90">dry</span>'
+                    : '<span class="text-rose-300/90">water</span>';
                 return `<div class="flex flex-wrap gap-x-2">
+                    ${tag}
                     <span class="text-slate-300">${when}</span>
                     <span>${Number(r.peak).toFixed(2)} ft tide</span>
                     <span>${r.flow != null ? Math.round(r.flow).toLocaleString() + ' cfs' : '—'}</span>
                     <span>${r.ratio != null ? r.ratio.toFixed(2) + '× normal' : ''}</span>
                 </div>`;
             }).join('');
-            box.innerHTML = `<div class="text-slate-300">${list.length} logged in this browser · lowest flooding tide you've recorded: <span class="text-white font-semibold">${Number(lowest.peak).toFixed(2)} ft</span>` +
-                (lowest.ratio != null ? ` at river ${Number(lowest.ratio).toFixed(2)}× normal` : '') + `</div>
+            const bits = [];
+            if (lowest) bits.push(`lowest flooding tide: <span class="text-white font-semibold">${Number(lowest.peak).toFixed(2)} ft</span>` + (lowest.ratio != null ? ` at river ${Number(lowest.ratio).toFixed(2)}× normal` : ''));
+            if (highestDry) bits.push(`highest dry tide: <span class="text-white font-semibold">${Number(highestDry.peak).toFixed(2)} ft</span>` + (highestDry.ratio != null ? ` at river ${Number(highestDry.ratio).toFixed(2)}× normal` : ''));
+            box.innerHTML = `<div class="text-slate-300">${list.length} logged in this browser · ${wet.length} water, ${dry.length} dry` +
+                (bits.length ? ` · ${bits.join(' · ')}` : '') + `</div>
                 ${rows}
                 <button id="clearReports" class="underline hover:text-slate-200 mt-1">Clear logs</button>`;
             const clear = document.getElementById('clearReports');
